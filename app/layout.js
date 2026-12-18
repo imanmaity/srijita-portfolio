@@ -14,11 +14,11 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#07080c",
+  themeColor: "#f3faf9",
 };
 
 // Runs before first paint: restores the saved theme (no flash) and enables scroll-reveal.
-const init = `try{var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("theme");if(!t)t="dark";d.dataset.theme=t}catch(e){}`;
+const init = `try{var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("theme");if(!t)t="light";d.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
