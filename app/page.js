@@ -8,6 +8,7 @@ import ScrollFX from "./components/ScrollFX";
 import SmoothScroll from "./components/SmoothScroll";
 import CursorFX from "./components/CursorFX";
 import ResumeActions from "./components/ResumeActions";
+import AppointmentForm from "./components/AppointmentForm";
 
 function Head({ eyebrow, title, sub }) {
   return (
@@ -175,17 +176,12 @@ export default function Home() {
       {/* ───────────── CONTACT ───────────── */}
       <section id="contact" className="section contact">
         <Head
-          eyebrow="06 · Contact"
-          title="Get in touch."
-          sub="For appointments, referrals or questions about treatment, call or write to Dr. Mallick in Kolkata."
+          eyebrow="06 · Appointments"
+          title="Book an appointment."
+          sub="Tell us a little about you and when suits you. Dr. Mallick's clinic in Kolkata will get back to you to confirm."
         />
-        <Reveal className="contact__row">
-          <a className="btn btn--solid btn--lg" href={PROFILE.phoneHref}>
-            {PROFILE.phone} <i>↗</i>
-          </a>
-          <a className="btn btn--lg" href={`mailto:${PROFILE.email}`}>
-            {PROFILE.email} <i>↗</i>
-          </a>
+        <Reveal>
+          <AppointmentForm />
         </Reveal>
       </section>
 
