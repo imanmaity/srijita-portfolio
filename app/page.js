@@ -101,7 +101,7 @@ export default function Home() {
         <Head
           eyebrow="03 · Procedures"
           title="Procedures, tooth by tooth."
-          sub="Tap any tooth on the chart to see the treatments I carry out for that type of tooth."
+          sub="Hover over a tooth for a quick look at the treatments I carry out for it. Tap to keep it open, then hover a treatment to see what it involves."
         />
         <Reveal>
           <ToothChart />

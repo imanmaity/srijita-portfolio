@@ -110,6 +110,27 @@ export const TEETH = {
   M: { n: "Molar", p: ["Rotary root canal treatment", "Mechanical obturation of multi-rooted canals", "Surgical extractions", "Crowns, bridges and dentures", "Implant assistance", "Post-surgery management"] },
 };
 
+// Short plain-language explanation shown when hovering a treatment. Keys must match the names in TEETH above.
+export const PROCEDURE_INFO = {
+  "Anterior extractions": "Removing a front tooth that is badly decayed, broken or loose, using local anaesthesia so it is comfortable.",
+  "Composite restorations": "Tooth-coloured filling placed in layers and hardened with a light, to repair decay or chips and match the natural tooth.",
+  "Composite and GIC restorations": "Tooth-coloured composite or glass ionomer cement fillings, chosen by the size and position of the cavity.",
+  "Porcelain laminates": "Thin porcelain shells bonded to the front of a tooth to improve its shape, colour or alignment.",
+  "Teeth whitening": "A professional bleaching treatment that lightens stains and discolouration safely, in a controlled way.",
+  "Ultrasonic scaling and polishing": "Ultrasonic vibrations remove plaque and tartar, then the teeth are polished smooth to keep gums healthy.",
+  "Scaling and polishing": "A deep clean that removes plaque and tartar, followed by polishing to leave the surface smooth and stain-free.",
+  "Crowns and bridges": "Crowns cap a weak or damaged tooth. Bridges replace a missing tooth by joining crowns on the teeth either side.",
+  "Crowns, bridges and dentures": "Fixed options (crowns and bridges) and removable dentures to restore teeth that are damaged or missing.",
+  "Root canal treatment": "Removing the infected pulp from inside a tooth, cleaning the canal and sealing it, so the tooth can be saved.",
+  "Rotary root canal treatment": "Root canal treatment using motor-driven rotary files, which shape the canals smoothly and efficiently.",
+  "Mechanical obturation of multi-rooted canals": "Filling and sealing the several canals of a back tooth with a mechanical technique, after they are cleaned.",
+  "Post and core build-ups": "Rebuilding a tooth that has lost a lot of structure, with a post in the root and a core to hold a crown.",
+  "Extractions": "Removing a tooth that cannot be saved, with local anaesthesia and clear aftercare advice.",
+  "Surgical extractions": "Removing teeth that are broken, impacted or have curved roots, which needs a small surgical approach.",
+  "Implant assistance": "Assisting with dental implant surgery, which places an artificial root in the jaw to hold a new tooth.",
+  "Post-surgery management": "Follow-up care after surgery, covering healing checks, pain control, medicines and advice for recovery.",
+};
+
 // Experience and education, newest first.
 export const JOURNEY = [
   {
