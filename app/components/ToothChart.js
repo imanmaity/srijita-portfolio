@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { TEETH, PROCEDURE_INFO } from "../data";
+import ToothModal from "./ToothModal";
 
 // Interactive FDI tooth chart drawn as two dental arches (front view).
 // Hover or focus a tooth to preview its treatments, click to pin it.
@@ -94,6 +95,7 @@ export default function ToothChart() {
   const [sel, setSel] = useState({ k: "M", num: 16 }); // pinned tooth
   const [hov, setHov] = useState(null); // tooth being previewed
   const [chip, setChip] = useState(null); // treatment being explained
+  const [view, setView] = useState(null); // tooth shown in the 3D pop-up
   const chartRef = useRef(null);
   const readRef = useRef(null);
 
@@ -168,7 +170,10 @@ export default function ToothChart() {
               <path d={arch.fold} fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="3" strokeLinecap="round" />
               {arch.list.map((t) => {
                 const on = sel.num === t.num;
-                const pick = () => setSel({ k: t.k, num: t.num });
+                const pick = () => {
+                  setSel({ k: t.k, num: t.num });
+                  setView({ k: t.k, num: t.num });
+                };
                 const enter = (e) => enterTooth(e, t.k, t.num);
                 return (
                   <g
@@ -239,6 +244,8 @@ export default function ToothChart() {
           ))}
         </ul>
       </div>
+
+      {view && <ToothModal kind={view.k} num={view.num} onKind={(k) => setView({ k, num: null })} onClose={() => setView(null)} />}
     </>
   );
 }
