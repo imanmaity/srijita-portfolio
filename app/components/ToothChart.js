@@ -153,9 +153,9 @@ export default function ToothChart() {
               <stop offset="1" stopColor="#d8cbab" />
             </radialGradient>
             <radialGradient id="tc-enm-on" cx=".35" cy=".3" r=".95">
-              <stop offset="0" stopColor="#d4deff" />
-              <stop offset=".6" stopColor="#8fa6ff" />
-              <stop offset="1" stopColor="#5b78f0" />
+              <stop offset="0" style={{ stopColor: "var(--on1)" }} />
+              <stop offset=".6" style={{ stopColor: "var(--on2)" }} />
+              <stop offset="1" style={{ stopColor: "var(--on3)" }} />
             </radialGradient>
           </defs>
 
