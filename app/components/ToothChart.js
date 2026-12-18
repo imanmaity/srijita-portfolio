@@ -3,93 +3,94 @@ import { useRef, useState } from "react";
 import { TEETH, PROCEDURE_INFO } from "../data";
 import ToothModal from "./ToothModal";
 
-// Interactive FDI tooth chart drawn as two dental arches (front view).
-// Hover or focus a tooth to preview its treatments, click to pin it.
+// Interactive FDI tooth chart drawn as two dental arches seen from above (chewing surface).
+// Hover or focus a tooth to preview its treatments, click to open it as a 3D tooth.
 // Hover or focus a treatment to read what it involves.
 
+const ORDER = "MMMPPCII"; // back → centre
+const W = [30, 34, 36, 24, 24, 26, 22, 28];
+const DEP = { M: 34, P: 26, C: 24, I: 16 };
 const UP = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
 const LO = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
-const KIND = "IICPPMMM"; // centre → back
-const W = [40, 32, 34, 30, 29, 31, 28, 23];
-const H = [64, 56, 56, 48, 46, 40, 38, 34];
-const S = 1.45;
-const CX = 420;
-const f = (n) => n.toFixed(1);
+const r1 = (n) => Math.round(n * 10) / 10;
 
-function toothPath(k, w, h) {
-  const tw = w * 0.39;
-  const L = `M${-tw} 0C${-w * 0.55} ${h * 0.3} ${-w * 0.52} ${h * 0.75} ${-w * 0.46} ${h * 0.9}`;
-  const R = `C${w * 0.52} ${h * 0.75} ${w * 0.55} ${h * 0.3} ${tw} 0Z`;
-  const edge = {
-    I: `Q${-w * 0.4} ${h} ${-w * 0.28} ${h}L${w * 0.28} ${h}Q${w * 0.4} ${h} ${w * 0.46} ${h * 0.9}`,
-    C: `Q${-w * 0.34} ${h} ${-w * 0.12} ${h * 1.03}Q0 ${h * 1.07} ${w * 0.12} ${h * 1.03}Q${w * 0.34} ${h} ${w * 0.46} ${h * 0.9}`,
-    P: `Q${-w * 0.4} ${h} ${-w * 0.22} ${h * 0.97}Q${-w * 0.1} ${h * 0.9} 0 ${h * 0.96}Q${w * 0.1} ${h * 0.9} ${w * 0.22} ${h * 0.97}Q${w * 0.4} ${h} ${w * 0.46} ${h * 0.9}`,
-    M: `Q${-w * 0.4} ${h} ${-w * 0.28} ${h * 0.97}Q${-w * 0.18} ${h * 0.9} ${-w * 0.08} ${h * 0.97}Q${w * 0.04} ${h * 1.02} ${w * 0.14} ${h * 0.95}Q${w * 0.26} ${h * 0.9} ${w * 0.32} ${h * 0.97}Q${w * 0.44} ${h} ${w * 0.46} ${h * 0.9}`,
-  }[k];
-  return L + edge + R;
-}
-
-// Builds the gum shape and tooth positions for one jaw.
-// Y0 = gum line at the midline, k = how much the jaw curves up at the back,
-// d = +1 for the upper jaw (teeth hang down), -1 for the lower jaw (teeth point up), hs = height scale.
-function buildArch(nums, Y0, k, d, hs) {
-  const wg = (x) => Y0 - k * (x - CX) * (x - CX);
-  const dg = (x) => -2 * k * (x - CX);
-  const P = (x, o) => [x, wg(x) + d * o];
-  const pt = (x, o) => {
-    const [a, b] = P(CX + x, o);
-    return `${f(a)} ${f(b)}`;
-  };
-
-  const teeth = [];
-  for (const sg of [-1, 1]) {
-    let edge = 0;
-    for (let j = 0; j < 8; j++) {
-      const w = W[j] * S;
-      teeth.push({ j, sg, x: sg * (edge + w / 2), w });
-      edge += w - 1.5;
-    }
+// Lays the 16 teeth of one jaw along a horseshoe curve.
+function buildArch(cx, cy, nums, label) {
+  const A = 125, B = 118, S = 36, NS = 60, NE = 480;
+  const P = [];
+  for (let j = 0; j <= NS; j++) P.push([cx - A, cy + S - (S * j) / NS]);
+  for (let j = 1; j <= NE; j++) {
+    const f = -Math.PI / 2 + (Math.PI * j) / NE;
+    P.push([cx + A * Math.sin(f), cy - B * Math.cos(f)]);
   }
-  teeth.sort((a, b) => a.x - b.x);
-
-  const x0 = teeth[0].x - teeth[0].w / 2;
-  const x1 = teeth[15].x + teeth[15].w / 2;
-
-  // gum with a scalloped margin around each tooth
-  let gum = `M${pt(x0, 14)}`;
-  teeth.forEach((t, i) => {
-    const xr = i < 15 ? (t.x + t.w / 2 + teeth[i + 1].x - teeth[i + 1].w / 2) / 2 : x1;
-    gum += `Q${pt(t.x, -8)} ${pt(xr, 14)}`;
+  for (let j = 1; j <= NS; j++) P.push([cx + A, cy + (S * j) / NS]);
+  const N = P.length - 1;
+  const cum = [0];
+  for (let j = 1; j <= N; j++) cum.push(cum[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]));
+  const ws = [...W, ...W.slice().reverse()];
+  const sc = cum[N] / ws.reduce((a, b) => a + b, 0);
+  const at = (d) => {
+    let j = 1;
+    while (j < N && cum[j] < d) j++;
+    const t = (d - cum[j - 1]) / (cum[j] - cum[j - 1] || 1);
+    return { x: P[j - 1][0] + (P[j][0] - P[j - 1][0]) * t, y: P[j - 1][1] + (P[j][1] - P[j - 1][1]) * t, ang: Math.atan2(P[j][1] - P[j - 1][1], P[j][0] - P[j - 1][0]) };
+  };
+  const pts = P.filter((_, i) => i % 6 === 0).map((p) => `${r1(p[0])},${r1(p[1])}`).join(" ");
+  let d = 0;
+  const list = nums.map((num, i) => {
+    const k = ORDER[i < 8 ? i : 15 - i];
+    const w = ws[i] * sc;
+    const dep = DEP[k] * (k === "I" && (i === 6 || i === 9) ? 0.9 : 1);
+    const p = at(d + w / 2);
+    d += w;
+    return { num, k, w: w - 1.6, dep, x: r1(p.x), y: r1(p.y), deg: r1((p.ang * 180) / Math.PI), tx: r1(p.x + Math.sin(p.ang) * 47), ty: r1(p.y - Math.cos(p.ang) * 47 + 4) };
   });
-  gum += `Q${pt(x1 + 38, 14)} ${pt(x1 + 38, -36)}Q${pt(x1 + 38, -74)} ${pt(x1 + 10, -78)}`;
-  for (let x = x1; x >= x0; x -= 14) gum += `L${pt(x, -84)}`;
-  gum += `L${pt(x0 - 10, -78)}Q${pt(x0 - 38, -74)} ${pt(x0 - 38, -36)}Q${pt(x0 - 38, 14)} ${pt(x0, 14)}Z`;
-
-  let fold = "";
-  for (let x = x0 - 10; x <= x1 + 10; x += 14) fold += (fold ? "L" : "M") + pt(x, -46);
-
-  const list = teeth.map((t) => {
-    const num = nums[t.sg < 0 ? 7 - t.j : 8 + t.j];
-    const k2 = KIND[t.j];
-    const h = H[t.j] * S * hs;
-    const [gx, gy] = P(CX + t.x, -4);
-    const th = (Math.atan(d * dg(CX + t.x)) * 0.8 * 180) / Math.PI;
-    const [lx, ly] = P(CX + t.x, -28);
-    return {
-      num,
-      k: k2,
-      w: t.w,
-      h,
-      d: toothPath(k2, t.w, h),
-      transform: `translate(${f(gx)} ${f(gy)}) scale(1 ${d}) rotate(${f(th)})`,
-      lx,
-      ly,
-    };
-  });
-  return { gum, fold, list };
+  return { cx, cy, label, pts, list };
 }
 
-const ARCHES = [buildArch(UP, 130, 0.00018, 1, 1), buildArch(LO, 366, 0.0006, -1, 0.85)];
+const ARCHES = [buildArch(225, 170, UP, "UPPER JAW"), buildArch(655, 170, LO, "LOWER JAW")];
+
+// Chewing surface of one tooth, centred on 0,0 (cheek side is -y).
+function Crown({ k, w, d }) {
+  const st = { stroke: "#c4b693", strokeWidth: 0.9 };
+  const ln = { fill: "none", stroke: "#b9aa86", strokeWidth: 0.9, strokeLinecap: "round", opacity: 0.8 };
+  const base = (rx) => <rect className="base" x={-w / 2} y={-d / 2} width={w} height={d} rx={rx} fill="url(#tc-enm)" {...st} />;
+  const cusp = (cx, cy, rx, ry, key) => <ellipse key={key} className="cusp" cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#tc-enm)" stroke="#cdbf9f" strokeWidth={0.7} />;
+  if (k === "M") {
+    const a = w * 0.24, b = d * 0.24;
+    return (
+      <>
+        {base(d * 0.32)}
+        {[[-a, -b], [a, -b], [-a, b], [a, b]].map(([x, y], i) => cusp(x, y, w * 0.21, d * 0.21, i))}
+        <path d={`M${-w * 0.34} 0H${w * 0.34}M0 ${-d * 0.34}V${d * 0.34}`} {...ln} />
+      </>
+    );
+  }
+  if (k === "P") {
+    return (
+      <>
+        {base(d * 0.4)}
+        {cusp(0, -d * 0.2, w * 0.4, d * 0.22, "a")}
+        {cusp(0, d * 0.2, w * 0.4, d * 0.22, "b")}
+        <path d={`M${-w * 0.36} 0H${w * 0.36}`} {...ln} />
+      </>
+    );
+  }
+  if (k === "C") {
+    return (
+      <>
+        <path className="base" fill="url(#tc-enm)" {...st} d={`M${-w / 2} 0C${-w / 2} ${-d * 0.5} ${-w * 0.1} ${-d * 0.62} 0 ${-d * 0.62}C${w * 0.1} ${-d * 0.62} ${w / 2} ${-d * 0.5} ${w / 2} 0C${w / 2} ${d * 0.4} ${w * 0.2} ${d / 2} 0 ${d / 2}C${-w * 0.2} ${d / 2} ${-w / 2} ${d * 0.4} ${-w / 2} 0Z`} />
+        <path d={`M0 ${-d * 0.5}V${d * 0.38}`} {...ln} />
+      </>
+    );
+  }
+  return (
+    <>
+      {base(d * 0.4)}
+      <path d={`M${-w * 0.4} ${-d * 0.28}H${w * 0.4}`} {...ln} />
+    </>
+  );
+}
 
 export default function ToothChart() {
   const [sel, setSel] = useState({ k: "M", num: 16 }); // pinned tooth
@@ -140,34 +141,31 @@ export default function ToothChart() {
             </ul>
           </div>
         )}
-        <svg viewBox="0 0 840 470" role="group" aria-label="Interactive dental chart">
+        <svg viewBox="0 -22 880 280" role="group" aria-label="Interactive dental arch chart">
           <defs>
-            <linearGradient id="tc-enamel" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#e9d3cb" />
-              <stop offset=".3" stopColor="#ffffff" />
-              <stop offset=".75" stopColor="#f6f6f8" />
-              <stop offset="1" stopColor="#dcdde6" />
+            <linearGradient id="tc-pal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7c3a49" stopOpacity=".55" />
+              <stop offset="1" stopColor="#7c3a49" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="tc-side" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="rgba(140,105,120,.38)" />
-              <stop offset=".28" stopColor="rgba(140,105,120,0)" />
-              <stop offset=".72" stopColor="rgba(140,105,120,0)" />
-              <stop offset="1" stopColor="rgba(140,105,120,.38)" />
-            </linearGradient>
-            <linearGradient id="tc-gum" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#d9707a" />
-              <stop offset=".55" stopColor="#ee9a9c" />
-              <stop offset="1" stopColor="#f7b4b0" />
-            </linearGradient>
-            <filter id="tc-sh" x="-30%" y="-30%" width="160%" height="170%">
-              <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" floodColor="#5a1424" floodOpacity=".4" />
-            </filter>
+            <radialGradient id="tc-enm" cx=".35" cy=".3" r=".95">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset=".6" stopColor="#f3ecdb" />
+              <stop offset="1" stopColor="#d8cbab" />
+            </radialGradient>
+            <radialGradient id="tc-enm-on" cx=".35" cy=".3" r=".95">
+              <stop offset="0" stopColor="#d4deff" />
+              <stop offset=".6" stopColor="#8fa6ff" />
+              <stop offset="1" stopColor="#5b78f0" />
+            </radialGradient>
           </defs>
 
-          {ARCHES.map((arch, ai) => (
-            <g key={ai}>
-              <path d={arch.gum} fill="url(#tc-gum)" stroke="rgba(120,30,50,.35)" strokeWidth="1.2" />
-              <path d={arch.fold} fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="3" strokeLinecap="round" />
+          {ARCHES.map((arch) => (
+            <g key={arch.label}>
+              <polygon points={arch.pts} fill="url(#tc-pal)" />
+              <polyline points={arch.pts} fill="none" stroke="#7a3441" strokeWidth="76" strokeLinecap="round" strokeLinejoin="round" />
+              <polyline points={arch.pts} fill="none" stroke="#cf6470" strokeWidth="72" strokeLinecap="round" strokeLinejoin="round" />
+              <polyline points={arch.pts} fill="none" stroke="#e6898c" strokeWidth="40" strokeLinecap="round" strokeLinejoin="round" opacity=".22" />
+              <text className="cap" x={arch.cx} y={arch.cy - 10}>{arch.label}</text>
               {arch.list.map((t) => {
                 const on = sel.num === t.num;
                 const pick = () => {
@@ -195,21 +193,10 @@ export default function ToothChart() {
                       }
                     }}
                   >
-                    <g transform={t.transform} filter="url(#tc-sh)">
-                      <path className="body" d={t.d} />
-                      <path d={t.d} fill="url(#tc-side)" pointerEvents="none" />
-                      <path className="tint" d={t.d} />
-                      <ellipse
-                        className="shine"
-                        cx={-t.w * 0.15}
-                        cy={t.h * 0.38}
-                        rx={t.w * 0.09}
-                        ry={t.h * 0.22}
-                        transform={`rotate(8 ${-t.w * 0.15} ${t.h * 0.38})`}
-                      />
+                    <g className="crown" transform={`translate(${t.x} ${t.y}) rotate(${t.deg})`}>
+                      <Crown k={t.k} w={t.w} d={t.dep} />
                     </g>
-                    <rect className="pill" x={t.lx - 13} y={t.ly - 9} width="26" height="18" rx="9" />
-                    <text x={t.lx} y={t.ly + 4}>{t.num}</text>
+                    <text x={t.tx} y={t.ty}>{t.num}</text>
                   </g>
                 );
               })}
