@@ -5,6 +5,7 @@ import "@fontsource/bebas-neue/400.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 // ── EDIT ME: this text shows in the browser tab and in link previews ──
 export const metadata = {
@@ -26,7 +27,10 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: init }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
