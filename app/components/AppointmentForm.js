@@ -41,6 +41,9 @@ function usePopup() {
   const ref = useRef(null);
   useEffect(() => {
     if (!open) return;
+    // on a phone, scroll so the whole pop-up is on screen
+    const pop = ref.current && ref.current.querySelector(".pk__pop");
+    if (pop) setTimeout(() => pop.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
     const away = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
     const esc = (e) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", away);

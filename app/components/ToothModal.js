@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { TEETH, PROCEDURE_INFO } from "../data";
 
 // Pop-up 3D tooth. Opens when a tooth is clicked on the chart.
@@ -248,7 +249,8 @@ export default function ToothModal({ kind, num, onClose, onKind }) {
     };
   }, [onClose]);
 
-  return (
+  // rendered on <body>: a transformed ancestor (the scroll-reveal wrapper) would otherwise trap "fixed" inside the section
+  return createPortal(
     <div className="tm-back" onClick={onClose} data-lenis-prevent>
       <div className="tm" role="dialog" aria-modal="true" aria-label={`${info.n} 3D view`} onClick={(e) => e.stopPropagation()}>
         <button ref={closeRef} className="tm-x" onClick={onClose} aria-label="Close 3D view">
@@ -279,6 +281,7 @@ export default function ToothModal({ kind, num, onClose, onKind }) {
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

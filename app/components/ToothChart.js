@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TEETH, PROCEDURE_INFO } from "../data";
 import ToothModal from "./ToothModal";
 
@@ -48,7 +48,9 @@ function buildArch(cx, cy, nums, label) {
   return { cx, cy, label, pts, list };
 }
 
-const ARCHES = [buildArch(225, 170, UP, "UPPER JAW"), buildArch(655, 170, LO, "LOWER JAW")];
+// Wide screens: the two jaws side by side. Phones: stacked, so every tooth is twice as big to tap.
+const WIDE = { box: "0 -22 880 280", arches: [buildArch(225, 170, UP, "UPPER JAW"), buildArch(655, 170, LO, "LOWER JAW")] };
+const TALL = { box: "0 -22 440 560", arches: [buildArch(220, 170, UP, "UPPER JAW"), buildArch(220, 440, LO, "LOWER JAW")] };
 
 // Chewing surface of one tooth, centred on 0,0 (cheek side is -y).
 function Crown({ k, w, d }) {
@@ -97,6 +99,15 @@ export default function ToothChart() {
   const [hov, setHov] = useState(null); // tooth being previewed
   const [chip, setChip] = useState(null); // treatment being explained
   const [view, setView] = useState(null); // tooth shown in the 3D pop-up
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const layout = narrow ? TALL : WIDE;
   const chartRef = useRef(null);
   const readRef = useRef(null);
 
@@ -141,7 +152,7 @@ export default function ToothChart() {
             </ul>
           </div>
         )}
-        <svg viewBox="0 -22 880 280" role="group" aria-label="Interactive dental arch chart">
+        <svg viewBox={layout.box} role="group" aria-label="Interactive dental arch chart">
           <defs>
             <linearGradient id="tc-pal" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#7c3a49" stopOpacity=".55" />
@@ -159,7 +170,7 @@ export default function ToothChart() {
             </radialGradient>
           </defs>
 
-          {ARCHES.map((arch) => (
+          {layout.arches.map((arch) => (
             <g key={arch.label}>
               <polygon points={arch.pts} fill="url(#tc-pal)" />
               <polyline points={arch.pts} fill="none" stroke="#7a3441" strokeWidth="76" strokeLinecap="round" strokeLinejoin="round" />
